@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in · Foundry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Design tokens ---------- */
+  :root {
+    /* Color: warm cream field, deep evergreen brand */
+    --cream:         oklch(0.965 0.018 90);
+    --surface:       oklch(0.99  0.008 90);
+    --ink:           oklch(0.24  0.035 160);
+    --muted:         oklch(0.46  0.05  160);
+    --placeholder:   oklch(0.60  0.045 160);
+    --border:        oklch(0.875 0.03  160);
+    --border-strong: oklch(0.78  0.035 160);
+    --evergreen:         oklch(0.42 0.10 160);
+    --evergreen-hover:   oklch(0.365 0.10 160);
+    --evergreen-active:  oklch(0.33 0.10 160);
+    --panel:         oklch(0.29 0.07 160);
+    --panel-text:    oklch(0.93 0.025 160);
+    --panel-muted:   oklch(0.79 0.05  160);
+    --error:         oklch(0.52 0.16 25);
+    --error-surface: oklch(0.95 0.03 25);
+    --focus:         oklch(0.50 0.14 160);
+    --on-accent:     oklch(0.99 0 0);
+
+    /* Spacing: 1 / 4 / 9 rhythm */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-4: 16px;
+    --sp-6: 24px;
+    --sp-9: 36px;
+    --sp-12: 48px;
+
+    /* Radius */
+    --r-sm: 6px;
+    --r-md: 10px;
+
+    /* Type */
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --step--1: 0.8125rem;
+    --step-0: 1rem;
+    --step-1: 1.125rem;
+    --step-2: 1.5rem;
+    --step-3: 2.25rem;
+
+    /* Motion */
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --dur-1: 150ms;
+    --dur-2: 250ms;
+  }
+
+  /* ---------- Base ---------- */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: 1.5;
+    color: var(--ink);
+    background: var(--cream);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .login-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    min-height: 100vh;
+  }
+
+  /* ---------- Brand panel ---------- */
+  .brand-panel {
+    background: var(--panel);
+    color: var(--panel-text);
+    padding: var(--sp-12) var(--sp-9);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .brand-panel::after {
+    content: "";
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    background: var(--panel-glow, oklch(0.45 0.08 160 / 0.22));
+    top: -140px;
+    right: -140px;
+    pointer-events: none;
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-1);
+    letter-spacing: 0.01em;
+  }
+
+  .wordmark-mark {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid var(--panel-text);
+    border-radius: var(--r-sm);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-weight: 600;
+  }
+
+  .brand-copy { max-width: 30ch; }
+
+  .brand-copy h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--step-3);
+    line-height: 1.15;
+    margin: 0 0 var(--sp-4);
+    text-wrap: balance;
+  }
+
+  .brand-copy p {
+    color: var(--panel-muted);
+    margin: 0;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .brand-foot {
+    color: var(--panel-muted);
+    font-size: var(--step--1);
+  }
+
+  /* ---------- Form side ---------- */
+  .form-side {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-9) var(--sp-6);
+  }
+
+  .form-panel {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .form-heading h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-3);
+    line-height: 1.15;
+    margin: 0 0 var(--sp-2);
+    text-wrap: balance;
+  }
+
+  .form-heading p {
+    color: var(--muted);
+    margin: 0 0 var(--sp-9);
+  }
+
+  .field { margin-bottom: var(--sp-6); }
+
+  .field label {
+    display: block;
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    margin-bottom: var(--sp-2);
+    color: var(--ink);
+  }
+
+  .field-row { position: relative; }
+
+  .field input {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: var(--step-0); /* 16px: no iOS zoom on focus */
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    padding: 13px var(--sp-4);
+    transition: border-color var(--dur-1) var(--ease-out);
+  }
+
+  .field input::placeholder { color: var(--placeholder); }
+
+  .field input:hover { border-color: var(--evergreen); }
+
+  .field input[aria-invalid="true"] {
+    border-color: var(--error);
+    background: var(--error-surface);
+  }
+
+  .field .field-error {
+    display: none;
+    color: var(--error);
+    font-size: var(--step--1);
+    margin: var(--sp-2) 0 0;
+  }
+
+  .field.invalid .field-error { display: block; }
+
+  .password-wrap { position: relative; }
+  .password-wrap input { padding-inline-end: 76px; }
+
+  .toggle-password {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 6px;
+    transform: translateY(-50%);
+    border: 0;
+    background: none;
+    color: var(--evergreen);
+    font-family: var(--font-body);
+    font-size: var(--step--1);
+    font-weight: 600;
+    padding: 10px 10px;
+    min-height: 44px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+  }
+
+  .toggle-password:hover { color: var(--evergreen-hover); }
+
+  .form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    margin: var(--sp-4) 0 var(--sp-6);
+  }
+
+  .check-label {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    font-size: var(--step--1);
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .check-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--evergreen);
+    margin: 0;
+  }
+
+  .check-label::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 44px;
+    height: 44px;
+  }
+
+  .link {
+    color: var(--evergreen);
+    font-size: var(--step--1);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .link:hover { text-decoration: underline; }
+
+  .form-alert {
+    display: none;
+    border-radius: var(--r-sm);
+    padding: var(--sp-3, 12px) var(--sp-4);
+    font-size: var(--step--1);
+    margin: 0 0 var(--sp-4);
+  }
+
+  .form-alert.error {
+    display: block;
+    background: var(--error-surface);
+    border: 1px solid var(--error);
+    color: var(--error);
+  }
+
+  .form-alert.success {
+    display: block;
+    background: oklch(0.95 0.03 150);
+    border: 1px solid var(--evergreen);
+    color: var(--evergreen);
+  }
+
+  .submit {
+    width: 100%;
+    min-height: 48px;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--evergreen);
+    color: var(--on-accent);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    transition: background var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+  }
+
+  .submit:hover { background: var(--evergreen-hover); }
+  .submit:active { background: var(--evergreen-active); transform: scale(0.98); }
+  .submit:disabled { cursor: wait; opacity: 0.85; }
+
+  .spinner {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--on-accent);
+    border-top-color: transparent;
+    border-radius: 50%;
+  }
+
+  .submit.loading .spinner {
+    display: inline-block;
+    animation: spin 800ms linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .signup-note {
+    margin: var(--sp-9) 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: var(--step--1);
+  }
+
+  .signup-note a { margin-inline-start: var(--sp-1); }
+
+  /* ---------- Focus ---------- */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Motion (opt-in) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .form-panel {
+      animation: rise var(--dur-2) var(--ease-out) both;
+    }
+    .brand-copy, .wordmark, .brand-foot {
+      animation: rise var(--dur-2) var(--ease-out) both;
+    }
+    .brand-copy { animation-delay: 60ms; }
+    .wordmark { animation-delay: 30ms; }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 880px) {
+    .login-shell { grid-template-columns: 1fr; }
+
+    .brand-panel {
+      padding: var(--sp-6);
+      gap: var(--sp-6);
+    }
+
+    .brand-copy h1 { font-size: var(--step-2); }
+    .brand-foot { display: none; }
+  }
+
+  @media (max-width: 420px) {
+    .form-side { padding: var(--sp-6) var(--sp-4); }
+  }
+</style>
+</head>
+<body>
+  <main class="login-shell">
+    <section class="brand-panel" aria-label="About Foundry">
+      <div class="wordmark">
+        <span class="wordmark-mark" aria-hidden="true">F</span>
+        Foundry
+      </div>
+
+      <div class="brand-copy">
+        <h1>A quieter place to get work done.</h1>
+        <p>Your drafts, decisions, and deadlines, together in one calm workspace.</p>
+      </div>
+
+      <div class="brand-foot">© 2026 Foundry Labs</div>
+    </section>
+
+    <section class="form-side">
+      <div class="form-panel">
+        <header class="form-heading">
+          <h2>Welcome back</h2>
+          <p>Sign in to your Foundry account</p>
+        </header>
+
+        <form id="login-form" novalidate>
+          <div class="field" id="field-email">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" autocomplete="email"
+                   placeholder="you@example.com" spellcheck="false" required>
+            <p class="field-error" id="email-error">Enter a valid email address.</p>
+          </div>
+
+          <div class="field" id="field-password">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="password" name="password"
+                     autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" class="toggle-password" aria-pressed="false">Show</button>
+            </div>
+            <p class="field-error" id="password-error">Enter your password.</p>
+          </div>
+
+          <div class="form-options">
+            <label class="check-label">
+              <input type="checkbox" name="remember" id="remember">
+              <span>Remember me</span>
+            </label>
+            <a class="link" href="#">Forgot password?</a>
+          </div>
+
+          <div class="form-alert" id="form-alert" role="status"></div>
+
+          <button type="submit" class="submit" id="submit-btn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="submit-label">Sign in</span>
+          </button>
+        </form>
+
+        <p class="signup-note">
+          New to Foundry?
+          <a class="link" href="#">Create an account</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById('login-form');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const toggle = document.querySelector('.toggle-password');
+    const btn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('form-alert');
+
+    const setFieldState = (field, valid) => {
+      field.classList.toggle('invalid', !valid);
+      field.querySelector('input').setAttribute('aria-invalid', String(!valid));
+      const errId = field.id === 'field-email' ? 'email-error' : 'password-error';
+      field.querySelector('input').setAttribute('aria-describedby', valid ? '' : errId);
+    };
+
+    toggle.addEventListener('click', () => {
+      const show = password.type === 'password';
+      password.type = show ? 'text' : 'password';
+      toggle.setAttribute('aria-pressed', String(show));
+      toggle.textContent = show ? 'Hide' : 'Show';
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      alertBox.className = 'form-alert';
+      alertBox.textContent = '';
+
+      const emailOk = email.checkValidity() && email.value.trim() !== '';
+      const passOk = password.value.trim() !== '';
+
+      setFieldState(document.getElementById('field-email'), emailOk);
+      setFieldState(document.getElementById('field-password'), passOk);
+
+      if (!emailOk || !passOk) {
+        const firstInvalid = !emailOk ? email : password;
+        firstInvalid.focus();
+        return;
+      }
+
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+        alertBox.className = 'form-alert success';
+        alertBox.textContent = 'Signed in. Redirecting you to your workspace…';
+      }, 1200);
+    });
+
+    [email, password].forEach((input) => {
+      input.addEventListener('input', () => {
+        const field = input.closest('.field');
+        if (field.classList.contains('invalid')) {
+          setFieldState(field, input.checkValidity() && input.value.trim() !== '');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
